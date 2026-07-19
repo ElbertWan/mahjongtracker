@@ -263,13 +263,15 @@ describe('paymentsForHand — draw', () => {
 describe('paymentsForHand — defense-in-depth: invalid winType throws', () => {
   it('throws on garbage winType (does not silently create money)', () => {
     const game = makeGame();
-    const hand = makeHand({ winType: 'garbage' as any, winnerId: 'p1' });
+    // @ts-expect-error intentionally passing invalid winType to test validation
+    const hand = makeHand({ winType: 'garbage', winnerId: 'p1' });
     expect(() => paymentsForHand(hand, game)).toThrow('Invalid winType');
   });
 
   it('throws on empty-string winType', () => {
     const game = makeGame();
-    const hand = makeHand({ winType: '' as any, winnerId: 'p1' });
+    // @ts-expect-error intentionally passing invalid winType to test validation
+    const hand = makeHand({ winType: '', winnerId: 'p1' });
     expect(() => paymentsForHand(hand, game)).toThrow('Invalid winType');
   });
 });
@@ -413,17 +415,20 @@ describe('validateHand', () => {
   // ── Security: winType validation ────────────────────────────────────────────
 
   it('rejects empty-string winType', () => {
-    const errors = validateHand(makeHand({ winType: '' as any }), makeGame());
+    // @ts-expect-error intentionally passing invalid winType to test validation
+    const errors = validateHand(makeHand({ winType: '' }), makeGame());
     expect(errors.some((e) => e.field === 'winType')).toBe(true);
   });
 
   it('rejects arbitrary garbage winType', () => {
-    const errors = validateHand(makeHand({ winType: 'evil' as any }), makeGame());
+    // @ts-expect-error intentionally passing invalid winType to test validation
+    const errors = validateHand(makeHand({ winType: 'evil' }), makeGame());
     expect(errors.some((e) => e.field === 'winType')).toBe(true);
   });
 
   it('returns early on invalid winType (no other errors mixed in)', () => {
-    const errors = validateHand(makeHand({ winType: 'bad' as any }), makeGame());
+    // @ts-expect-error intentionally passing invalid winType to test validation
+    const errors = validateHand(makeHand({ winType: 'bad' }), makeGame());
     expect(errors).toHaveLength(1);
     expect(errors[0].field).toBe('winType');
   });
@@ -431,7 +436,8 @@ describe('validateHand', () => {
   // ── Security: discardMode validation ────────────────────────────────────────
 
   it('rejects garbage discardMode', () => {
-    const errors = validateHand(makeHand({ discardMode: 'both' as any }), makeGame());
+    // @ts-expect-error intentionally passing invalid discardMode to test validation
+    const errors = validateHand(makeHand({ discardMode: 'both' }), makeGame());
     expect(errors.some((e) => e.field === 'discardMode')).toBe(true);
   });
 
