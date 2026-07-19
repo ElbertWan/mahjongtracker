@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from 'next';
+import { AppProvider } from '../stores/GameContext';
 
 export const metadata: Metadata = {
-  title: 'TestApp2',
-  description: 'PWA-ready Next.js application',
+  title: 'HK Mahjong Score',
+  description: 'Local-first Hong Kong Mahjong scoring tracker',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'TestApp2',
+    title: 'Mahjong Score',
   },
 };
 
@@ -33,7 +34,11 @@ export default function RootLayout({
           content="black-translucent"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <AppProvider>
+          {children}
+        </AppProvider>
+      </body>
     </html>
   );
 }

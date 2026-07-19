@@ -207,5 +207,27 @@ describe('serialize', () => {
       expect(restored?.hands).toHaveLength(1);
       expect(restored?.hands[0].discarderId).toBe('p2');
     });
+
+    it('drops non-draw hand with faan below game minFaan', () => {
+      const game = makeGame({
+        minFaan: 3,
+        hands: [makeHand({ winType: 'self-draw', winnerId: 'p1', faan: 1 })],
+      });
+      const stored = toStored(game);
+      // Tamper faan to below minFaan
+      const tamperedHand = { ...stored.hands[0], faan: 1 };
+      const tamperedStored = { ...stored, hands: [tamperedHand] };
+      const restored = fromStored(tamperedStored);
+      expect(restored?.hands).toHaveLength(0);
+    });
+
+    it('accepts draw hand with faan=0 regardless of minFaan', () => {
+      const game = makeGame({
+        minFaan: 3,
+        hands: [makeHand({ winType: 'draw', winnerId: null, discarderId: null, faan: 0 })],
+      });
+      const restored = fromStored(toStored(game));
+      expect(restored?.hands).toHaveLength(1);
+    });
   });
 });

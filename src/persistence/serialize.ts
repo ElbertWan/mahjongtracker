@@ -90,7 +90,7 @@ function isNonNegativeInt(v: unknown): v is number {
 const VALID_WIN_TYPES = new Set<string>(['self-draw', 'discard', 'draw']);
 const VALID_DISCARD_MODES = new Set<string | null>(['pays-all', 'split', null]);
 
-function validateStoredHand(raw: unknown, playerIds: Set<string>): Hand | null {
+function validateStoredHand(raw: unknown, playerIds: Set<string>, minFaan: number): Hand | null {
   if (typeof raw !== 'object' || raw === null) return null;
   const h = raw as Record<string, unknown>;
 
@@ -111,6 +111,8 @@ function validateStoredHand(raw: unknown, playerIds: Set<string>): Hand | null {
     if (discarderId !== null) return null;
   } else {
     if (winnerId === null || !isNonEmptyString(winnerId) || !playerIds.has(winnerId)) return null;
+    // Non-draw hands must meet minFaan (mirrors validateHand; skipMinFaanCheck is UI-only)
+    if ((h['faan'] as number) < minFaan) return null;
   }
 
   if (winType === 'self-draw') {
@@ -174,7 +176,7 @@ export function fromStored(rawInput: unknown): Game | null {
     // Drop individual corrupt hands rather than the whole game
     const hands: Hand[] = [];
     for (const rawHand of migrated['hands']) {
-      const hand = validateStoredHand(rawHand, playerIds);
+      const hand = validateStoredHand(rawHand, playerIds, migrated['minFaan'] as number);
       if (hand !== null) {
         hands.push(hand);
       }

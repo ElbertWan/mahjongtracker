@@ -3,4 +3,4 @@ export type { AddHandParams, EditHandParams, HandMutationOptions } from './GameS
 export { UndoStore } from './UndoStore';
 export { SessionStore } from './SessionStore';
 export { RootStore } from './RootStore';
-export { GameStoreProvider, useGameStore, useUndoStore } from './GameContext';
+export { AppProvider, GameStoreProvider, useGameStore, useUndoStore, useSessionStore, useRootStore } from './GameContext';
