@@ -1,6 +1,8 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import type { Game } from '../domain/types';
+import type { Game, PlayerId, Transfer } from '../domain/types';
 import type { Repository } from '../persistence/repository';
+import { computeBalances } from '../domain/replay';
+import { settle } from '../domain/settlement';
 
 export class SessionStore {
   games: Map<string, Game> = new Map();
@@ -43,6 +45,16 @@ export class SessionStore {
 
   get gameList(): Game[] {
     return Array.from(this.games.values()).sort((a, b) => b.createdAt - a.createdAt);
+  }
+
+  get activeGameBalances(): Record<PlayerId, number> {
+    const game = this.getActiveGame();
+    if (!game) return {};
+    return computeBalances(game);
+  }
+
+  get activeGameSettlement(): Transfer[] {
+    return settle(this.activeGameBalances);
   }
 
   async loadFromRepo(repo: Repository): Promise<void> {

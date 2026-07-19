@@ -1,5 +1,7 @@
 import { makeAutoObservable } from 'mobx';
-import type { DiscardMode, Game, Hand, PlayerId, WinType } from '../domain/types';
+import type { DiscardMode, Game, Hand, Player, PlayerId, WinType } from '../domain/types';
+
+const CURRENT_SCHEMA_VERSION = 1;
 import { validateHand } from '../domain/scoring';
 import { computeBalances, computePointBalances } from '../domain/replay';
 import type { UndoStore } from './UndoStore';
@@ -34,6 +36,58 @@ export class GameStore {
 
   setGame(game: Game): void {
     this.game = game;
+  }
+
+  startGame(
+    playerNames: [string, string, string, string],
+    rateCents: number,
+    minFaan: number,
+    defaultDiscardMode: DiscardMode,
+    createdAt: number,
+  ): Game {
+    if (!Array.isArray(playerNames) || playerNames.length !== 4) {
+      throw new Error('Must have exactly 4 players');
+    }
+    playerNames.forEach((name, index) => {
+      if (typeof name !== 'string' || name.trim().length === 0) {
+        throw new Error(`Player ${index + 1} name cannot be empty`);
+      }
+      if (name.trim().length > 50) {
+        throw new Error(`Player ${index + 1} name cannot exceed 50 characters`);
+      }
+    });
+    if (!Number.isInteger(rateCents) || rateCents <= 0) {
+      throw new Error('Rate must be a positive integer');
+    }
+    if (!Number.isInteger(minFaan) || minFaan < 0) {
+      throw new Error('Min faan must be a non-negative integer');
+    }
+    if (defaultDiscardMode !== 'pays-all' && defaultDiscardMode !== 'split') {
+      throw new Error('Discard mode must be "pays-all" or "split"');
+    }
+
+    const players: [Player, Player, Player, Player] = playerNames.map((name) => ({
+      id: crypto.randomUUID() as PlayerId,
+      name: name.trim(),
+    })) as [Player, Player, Player, Player];
+
+    return {
+      id: crypto.randomUUID(),
+      players,
+      rateCents,
+      minFaan,
+      defaultDiscardMode,
+      hands: [],
+      createdAt,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+    };
+  }
+
+  endGame(game: Game, endedAt: number): Game {
+    if (game.endedAt !== undefined) {
+      throw new Error('Game is already ended');
+    }
+    return { ...game, endedAt };
   }
 
   get balances(): Record<PlayerId, number> {
