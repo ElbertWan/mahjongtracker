@@ -10,3 +10,13 @@ export function formatCents(cents: number): string {
   const sign = isNegative ? '-' : '';
   return `${sign}$${dollars}`;
 }
+
+/**
+ * Format a signed delta with explicit +/- prefix.
+ * @param cents - Delta in cents
+ * @returns Formatted string like "+$0.10", "-$2.50", "$0.00"
+ */
+export function formatDelta(cents: number): string {
+  if (cents > 0) return `+${formatCents(cents)}`;
+  return formatCents(cents);
+}

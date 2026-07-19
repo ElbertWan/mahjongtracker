@@ -33,3 +33,4 @@ public/workbox-*.js.map
 .idea
 *.swp
 *.swo
+tsconfig.tsbuildinfo

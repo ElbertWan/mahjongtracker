@@ -1,0 +1,133 @@
+/* Dark theme colors and layout for Round Log */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background-color: oklch(0.12 0.012 65);
+  min-height: 100vh;
+  padding: 1rem;
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  color: white;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid oklch(0.25 0.015 70);
+  padding-bottom: 1rem;
+  gap: 1rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: oklch(0.78 0.155 72);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.checkbox {
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+  accent-color: oklch(0.78 0.155 72);
+}
+
+.undoButton {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  background-color: oklch(0.78 0.155 72);
+  color: oklch(0.12 0.012 65);
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.undoButton:hover:not(:disabled) {
+  background-color: oklch(0.82 0.160 72);
+}
+
+.undoButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.emptyState {
+  padding: 2rem;
+  text-align: center;
+  color: oklch(0.45 0.015 70);
+}
+
+.handsList {
+  border: 1px solid oklch(0.25 0.015 70);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+/* Edit modal styles */
+.editModal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 30;
+}
+
+.editModalContent {
+  background-color: oklch(0.15 0.015 65);
+  padding: 2rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  max-width: 90vw;
+  max-height: 80vh;
+}
+
+.editModalTitle {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: oklch(0.78 0.155 72);
+  margin: 0 0 1rem 0;
+}
+
+.editModalText {
+  color: oklch(0.45 0.015 70);
+  margin: 1rem 0;
+}
+
+.editModalButton {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  background-color: oklch(0.78 0.155 72);
+  color: oklch(0.12 0.012 65);
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.editModalButton:hover {
+  background-color: oklch(0.82 0.160 72);
+}

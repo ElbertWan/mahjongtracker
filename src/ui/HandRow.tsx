@@ -5,23 +5,23 @@ import { observer } from 'mobx-react-lite';
 import type { Hand, Game } from '../domain/types';
 import { paymentsForHand, faanToBase } from '../domain/scoring';
 import { formatCents } from './format';
+import styles from './HandRow.module.css';
 
 interface HandRowProps {
   hand: Hand;
   game: Game;
-  onEdit?: (hand: Hand) => void;
-  onDelete?: (handId: string) => void;
+  onTap?: (hand: Hand) => void;
 }
 
 /**
- * HandRow — Display a single hand with seq, winner, payments, and actions.
+ * HandRow — Display a single hand with seq, winner, payments.
+ * Tap row to open action sheet for edit/delete.
  * Observes game/hand to recompute balances on any change.
  */
 export const HandRow = observer(function HandRow({
   hand,
   game,
-  onEdit,
-  onDelete,
+  onTap,
 }: HandRowProps) {
   const winnerName = hand.winnerId
     ? game.players.find((p) => p.id === hand.winnerId)?.name ?? 'Unknown'
@@ -39,77 +39,69 @@ export const HandRow = observer(function HandRow({
     .filter((p) => p.toId === hand.winnerId)
     .reduce((sum, p) => sum + p.cents, 0);
 
-  const rowClass = hand.voided
-    ? 'opacity-60 line-through bg-gray-100'
-    : '';
+  const handleClick = () => {
+    onTap?.(hand);
+  };
 
   return (
     <div
-      className={`flex items-center justify-between border-b p-4 ${rowClass}`}
+      className={`${styles.row} ${hand.voided ? styles.voided : ''}`}
+      onClick={handleClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          handleClick();
+        }
+      }}
     >
       {/* Seq and voided badge */}
-      <div className="flex items-center gap-3">
-        <span className="font-mono text-sm font-bold">#{hand.seq}</span>
-        {hand.voided && (
-          <span className="rounded bg-gray-400 px-2 py-1 text-xs font-semibold text-white">
-            VOIDED
-          </span>
-        )}
+      <div className={styles.seqGroup}>
+        <span className={styles.seq}>#{hand.seq}</span>
+        {hand.voided && <span className={styles.voidedBadge}>VOIDED</span>}
       </div>
 
       {/* Hand details: winType, winner, discarder, faan, base */}
-      <div className="flex gap-6 text-sm">
-        <div>
-          <div className="text-xs text-gray-600">Win Type</div>
-          <div className="font-semibold">{hand.winType}</div>
+      <div className={styles.details}>
+        <div className={styles.detailGroup}>
+          <div className={styles.detailLabel}>Win Type</div>
+          <div className={styles.detailValue}>{hand.winType}</div>
         </div>
-        <div>
-          <div className="text-xs text-gray-600">Winner</div>
-          <div className="font-semibold">{winnerName}</div>
+        <div className={styles.detailGroup}>
+          <div className={styles.detailLabel}>Winner</div>
+          <div className={styles.detailValue}>{winnerName}</div>
         </div>
         {discarderName && (
-          <div>
-            <div className="text-xs text-gray-600">Discarder</div>
-            <div className="font-semibold">{discarderName}</div>
+          <div className={styles.detailGroup}>
+            <div className={styles.detailLabel}>Discarder</div>
+            <div className={styles.detailValue}>{discarderName}</div>
           </div>
         )}
-        <div>
-          <div className="text-xs text-gray-600">Faan</div>
-          <div className="font-semibold">{hand.faan}</div>
+        <div className={styles.detailGroup}>
+          <div className={styles.detailLabel}>Faan</div>
+          <div className={`${styles.detailValue} ${styles.tabularNums}`}>
+            {hand.faan}
+          </div>
         </div>
-        <div>
-          <div className="text-xs text-gray-600">Base Points</div>
-          <div className="font-semibold">{basePoints}</div>
+        <div className={styles.detailGroup}>
+          <div className={styles.detailLabel}>Base Points</div>
+          <div className={`${styles.detailValue} ${styles.tabularNums}`}>
+            {basePoints}
+          </div>
         </div>
       </div>
 
       {/* Payment amounts (winner's gain) */}
-      <div className="text-right">
-        <div className="text-xs text-gray-600">Winner Gets</div>
-        <div className="font-mono font-bold">
+      <div className={styles.paymentGroup}>
+        <div className={styles.paymentLabel}>Winner Gets</div>
+        <div
+          className={`${styles.paymentAmount} ${
+            winnerGain > 0 ? styles.positive : styles.negative
+          }`}
+        >
           {winnerGain > 0 ? '+' : ''}
           {formatCents(winnerGain)}
         </div>
-      </div>
-
-      {/* Actions */}
-      <div className="flex gap-2">
-        {onEdit && (
-          <button
-            onClick={() => onEdit(hand)}
-            className="rounded bg-blue-500 px-3 py-1 text-sm font-semibold text-white hover:bg-blue-600"
-          >
-            Edit
-          </button>
-        )}
-        {onDelete && (
-          <button
-            onClick={() => onDelete(hand.id)}
-            className="rounded bg-red-500 px-3 py-1 text-sm font-semibold text-white hover:bg-red-600"
-          >
-            Delete
-          </button>
-        )}
       </div>
     </div>
   );

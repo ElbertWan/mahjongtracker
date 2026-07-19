@@ -1,0 +1,314 @@
+/* Mobile-first hand recording form */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  padding: 1.25rem 1.25rem 0;
+  margin: 0;
+}
+
+.section {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.section:last-of-type {
+  border-bottom: none;
+}
+
+.prompt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.75rem;
+}
+
+/* Player button grid — 2×2 for winners, 3-wide for discarders */
+.playerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.playerGridWide {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+/* Large tap targets: min 56px for primary selections */
+.playerBtn {
+  min-height: 56px;
+  padding: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333;
+  background: #f5f5f5;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  touch-action: manipulation;
+}
+
+.playerBtn:hover {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+}
+
+.playerBtn:active {
+  background: #e0e7ff;
+}
+
+.playerBtn.selected {
+  background: #4f46e5;
+  border-color: #4f46e5;
+  color: #fff;
+}
+
+.drawBtn {
+  grid-column: span 2;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #16a34a;
+}
+
+.drawBtn:hover {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.drawBtn.selected {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+}
+
+/* Win type buttons */
+.winTypeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.typeBtn {
+  min-height: 52px;
+  padding: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #333;
+  background: #f5f5f5;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  touch-action: manipulation;
+}
+
+.typeBtn:hover {
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.typeBtn.selected {
+  background: #f59e0b;
+  border-color: #f59e0b;
+  color: #fff;
+}
+
+/* Faan stepper */
+.faanStepper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stepBtn {
+  min-width: 52px;
+  min-height: 52px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #4f46e5;
+  background: #eef2ff;
+  border: 2px solid #c7d2fe;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepBtn:hover:not(:disabled) {
+  background: #e0e7ff;
+}
+
+.stepBtn:active:not(:disabled) {
+  background: #c7d2fe;
+}
+
+.stepBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.faanInput {
+  flex: 1;
+  min-height: 52px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-align: center;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 0.25rem;
+  color: #1a1a1a;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.faanInput::-webkit-inner-spin-button,
+.faanInput::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.faanInput:focus {
+  outline: none;
+  border-color: #4f46e5;
+}
+
+/* Warning */
+.warning {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: #d97706;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
+
+/* Live preview */
+.previewList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.previewItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.625rem 0.75rem;
+  border-radius: 8px;
+  background: #f9fafb;
+  font-size: 0.95rem;
+}
+
+.previewItem.gain {
+  background: #f0fdf4;
+}
+
+.previewItem.loss {
+  background: #fef2f2;
+}
+
+.playerName {
+  font-weight: 600;
+  color: #333;
+}
+
+.delta {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.previewItem.gain .delta {
+  color: #16a34a;
+}
+
+.previewItem.loss .delta {
+  color: #dc2626;
+}
+
+.previewItem:not(.gain):not(.loss) .delta {
+  color: #6b7280;
+}
+
+/* Error */
+.submitError {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  color: #dc2626;
+  background: #fef2f2;
+  border-left: 4px solid #dc2626;
+  font-size: 0.875rem;
+}
+
+/* Action buttons */
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.cancelBtn {
+  flex: 1;
+  min-height: 52px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #6b7280;
+  background: #f3f4f6;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  touch-action: manipulation;
+}
+
+.cancelBtn:hover {
+  background: #e5e7eb;
+}
+
+.confirmBtn {
+  flex: 2;
+  min-height: 52px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  background: #4f46e5;
+  border: 2px solid #4f46e5;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
+  touch-action: manipulation;
+}
+
+.confirmBtn:hover:not(:disabled) {
+  background: #4338ca;
+  border-color: #4338ca;
+}
+
+.confirmBtn:active:not(:disabled) {
+  background: #3730a3;
+}
+
+.confirmBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
