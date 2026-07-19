@@ -177,7 +177,7 @@ describe('RoundLog', () => {
     expect(screen.getByText(/no hands recorded yet/i)).toBeInTheDocument();
   });
 
-  it('passes hand to onEdit callback from HandRow', () => {
+  it('opens HandForm modal when Edit button is clicked', () => {
     const hand = makeHand({ id: 'h1', seq: 1 });
     const game = makeGame({ hands: [hand] });
 
@@ -192,11 +192,11 @@ describe('RoundLog', () => {
     // Click the Edit button in ActionSheet
     fireEvent.click(screen.getByRole('button', { name: /edit/i }));
 
-    // The modal should appear with the hand seq
-    expect(screen.getByText(/Edit Hand #1/)).toBeInTheDocument();
+    // The HandForm modal should appear showing "Edit Hand" title
+    expect(screen.getByText('Edit Hand')).toBeInTheDocument();
   });
 
-  it('can close the edit modal', () => {
+  it('can close the edit modal by clicking Cancel', () => {
     const hand = makeHand({ id: 'h1', seq: 1 });
     const game = makeGame({ hands: [hand] });
 
@@ -210,11 +210,12 @@ describe('RoundLog', () => {
     fireEvent.click(screen.getByText('#1').closest('[role="button"]')!);
     // Click the Edit button in ActionSheet
     fireEvent.click(screen.getByRole('button', { name: /edit/i }));
-    expect(screen.getByText(/Edit Hand #1/)).toBeInTheDocument();
+    expect(screen.getByText('Edit Hand')).toBeInTheDocument();
 
-    // Close the modal
-    fireEvent.click(screen.getByRole('button', { name: /close/i }));
-    expect(screen.queryByText(/Edit Hand #1/)).not.toBeInTheDocument();
+    // Close the modal by clicking Cancel in HandForm (find the second Cancel button)
+    const cancelButtons = screen.getAllByRole('button', { name: /cancel/i });
+    fireEvent.click(cancelButtons[cancelButtons.length - 1]); // Click the last Cancel button (from HandForm)
+    expect(screen.queryByText('Edit Hand')).not.toBeInTheDocument();
   });
 
   it('calls store.voidHand with correct handId and undoStore when delete is confirmed', () => {

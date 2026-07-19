@@ -22,6 +22,7 @@ interface HandFormProps {
   onSubmit: (params: HandFormSubmitParams) => void;
   onCancel?: () => void;
   submitError?: string | null;
+  initialHand?: Hand; // For edit mode: pre-populate form with existing hand data
 }
 
 // ── Internal constants ────────────────────────────────────────────────────────
@@ -74,13 +75,21 @@ function computePreview(
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export const HandForm = observer(
-  ({ game, onSubmit, onCancel, submitError }: HandFormProps): React.ReactElement => {
+  ({ game, onSubmit, onCancel, submitError, initialHand }: HandFormProps): React.ReactElement => {
     const defaultFaan = game.minFaan > 0 ? game.minFaan : DEFAULT_FAAN_FALLBACK;
 
-    const [winnerChoice, setWinnerChoice] = useState<WinnerChoice | null>(null);
-    const [winType, setWinType] = useState<WinType | null>(null);
-    const [discarderId, setDiscarderId] = useState<PlayerId | null>(null);
-    const [faan, setFaan] = useState<number>(defaultFaan);
+    // Initialize from hand if provided (edit mode), otherwise start empty
+    const initialWinnerChoice: WinnerChoice | null = initialHand
+      ? initialHand.winnerId ?? DRAW
+      : null;
+    const initialWinType: WinType | null = initialHand ? initialHand.winType : null;
+    const initialDiscarderId: PlayerId | null = initialHand ? initialHand.discarderId : null;
+    const initialFaan: number = initialHand ? initialHand.faan : defaultFaan;
+
+    const [winnerChoice, setWinnerChoice] = useState<WinnerChoice | null>(initialWinnerChoice);
+    const [winType, setWinType] = useState<WinType | null>(initialWinType);
+    const [discarderId, setDiscarderId] = useState<PlayerId | null>(initialDiscarderId);
+    const [faan, setFaan] = useState<number>(initialFaan);
 
     const isDraw = winnerChoice === DRAW;
     const winnerId: PlayerId | null = isDraw ? null : (winnerChoice ?? null);
@@ -135,7 +144,7 @@ export const HandForm = observer(
 
     return (
       <div className={styles.form}>
-        <h2 className={styles.title}>Record Hand</h2>
+        <h2 className={styles.title}>{initialHand ? 'Edit Hand' : 'Record Hand'}</h2>
 
         {/* Step 1 — Winner */}
         <section className={styles.section}>

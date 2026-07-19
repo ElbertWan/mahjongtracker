@@ -5,6 +5,7 @@ import { observer } from 'mobx-react-lite';
 import { useGameStore, useUndoStore } from '../stores';
 import { HandRow } from './HandRow';
 import { ActionSheet } from './ActionSheet';
+import { HandForm, type HandFormSubmitParams } from './HandForm';
 import styles from './RoundLog.module.css';
 import type { Hand } from '../domain/types';
 
@@ -19,6 +20,7 @@ export const RoundLog = observer(function RoundLog() {
   const [showVoided, setShowVoided] = useState(true);
   const [editingHand, setEditingHand] = useState<Hand | null>(null);
   const [selectedHandForAction, setSelectedHandForAction] = useState<Hand | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
   const actionSheetRef = useRef<HTMLDivElement>(null);
 
   const game = store.game;
@@ -39,8 +41,24 @@ export const RoundLog = observer(function RoundLog() {
   const handleEdit = () => {
     if (selectedHandForAction) {
       setEditingHand(selectedHandForAction);
-      // TODO: Open HandForm modal when S-4 is ready
+      setEditError(null);
     }
+  };
+
+  const handleEditSubmit = (params: HandFormSubmitParams) => {
+    if (!editingHand) return;
+    try {
+      store.editHand(editingHand.id, params, undoStore);
+      setEditingHand(null);
+      setEditError(null);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Failed to save hand');
+    }
+  };
+
+  const handleEditCancel = () => {
+    setEditingHand(null);
+    setEditError(null);
   };
 
   const handleDelete = () => {
@@ -112,20 +130,17 @@ export const RoundLog = observer(function RoundLog() {
         onDelete={handleDelete}
       />
 
-      {/* Editing modal placeholder */}
-      {editingHand && (
+      {/* Editing modal with HandForm */}
+      {editingHand && game && (
         <div className={styles.editModal}>
           <div className={styles.editModalContent}>
-            <h3 className={styles.editModalTitle}>Edit Hand #{editingHand.seq}</h3>
-            <p className={styles.editModalText}>
-              Hand editing form (S-4 HandForm) will go here
-            </p>
-            <button
-              onClick={() => setEditingHand(null)}
-              className={styles.editModalButton}
-            >
-              Close
-            </button>
+            <HandForm
+              game={game}
+              initialHand={editingHand}
+              onSubmit={handleEditSubmit}
+              onCancel={handleEditCancel}
+              submitError={editError}
+            />
           </div>
         </div>
       )}
