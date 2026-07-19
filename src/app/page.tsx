@@ -24,13 +24,13 @@ const Home = observer(function Home() {
   if (!activeGame) {
     const hasPastGames = sessionStore.gameList.length > 0;
     return (
-      <main style={{ minHeight: '100dvh' }}>
+      <main style={{ minHeight: '100dvh', background: 'var(--bg-base)' }}>
         <GameSetup onGameCreated={() => setView('play')} />
         {hasPastGames && (
           <div style={{ textAlign: 'center', padding: '0.5rem' }}>
             <button
               onClick={() => setView('gameList')}
-              style={{ background: 'none', border: 'none', color: '#1976d2', cursor: 'pointer', textDecoration: 'underline' }}
+              style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', textDecoration: 'underline', minHeight: 'var(--tap-min)', padding: '0.5rem' }}
             >
               View past games
             </button>
@@ -53,7 +53,7 @@ const Home = observer(function Home() {
   // ── Active game ended → settlement screen ─────────────────────────────────
   if (isGameEnded) {
     return (
-      <main style={{ minHeight: '100dvh' }}>
+      <main style={{ minHeight: '100dvh', background: 'var(--bg-base)' }}>
         <Settlement
           onNewGame={async () => {
             await rootStore.setActiveGame(null);
@@ -63,7 +63,7 @@ const Home = observer(function Home() {
         <div style={{ textAlign: 'center', padding: '0.5rem' }}>
           <button
             onClick={() => setView('gameList')}
-            style={{ background: 'none', border: 'none', color: '#1976d2', cursor: 'pointer', textDecoration: 'underline' }}
+            style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', textDecoration: 'underline', minHeight: 'var(--tap-min)', padding: '0.5rem' }}
           >
             View all games
           </button>
@@ -85,9 +85,9 @@ const Home = observer(function Home() {
   // ── Active game in progress, settlement preview ────────────────────────────
   if (view === 'settlement') {
     return (
-      <main style={{ minHeight: '100dvh' }}>
+      <main style={{ minHeight: '100dvh', background: 'var(--bg-base)' }}>
         <div style={{ padding: '0.75rem' }}>
-          <button onClick={() => setView('play')} style={{ background: 'none', border: 'none', color: '#1976d2', cursor: 'pointer', fontSize: '0.95rem' }}>
+          <button onClick={() => setView('play')} style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontSize: '0.95rem', minHeight: 'var(--tap-min)', padding: '0.5rem 0' }}>
             ← Back to game
           </button>
         </div>
@@ -104,7 +104,7 @@ const Home = observer(function Home() {
   // ── Record hand overlay ────────────────────────────────────────────────────
   if (showRecordHand) {
     return (
-      <main style={{ minHeight: '100dvh' }}>
+      <main style={{ minHeight: '100dvh', background: 'var(--bg-base)' }}>
         <RecordHand
           game={activeGame}
           onHandRecorded={() => setShowRecordHand(false)}
@@ -116,7 +116,7 @@ const Home = observer(function Home() {
 
   // ── Main play view ─────────────────────────────────────────────────────────
   return (
-    <main style={{ minHeight: '100dvh' }}>
+    <main style={{ minHeight: '100dvh', background: 'var(--bg-base)' }}>
       <Standings
         onRecordHand={() => setShowRecordHand(true)}
         onEndGame={() => setView('settlement')}
@@ -125,13 +125,13 @@ const Home = observer(function Home() {
       <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', padding: '1rem' }}>
         <button
           onClick={() => setView('settlement')}
-          style={{ padding: '0.5rem 1.25rem', background: '#1976d2', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 600 }}
+          style={{ padding: '0.75rem 1.25rem', background: 'var(--accent)', color: 'var(--accent-text)', border: 'none', borderRadius: 'var(--radius-sm)', cursor: 'pointer', fontWeight: 600, minHeight: 'var(--tap-min)' }}
         >
           View Settlement
         </button>
         <button
           onClick={() => setView('gameList')}
-          style={{ padding: '0.5rem 1.25rem', background: 'none', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer' }}
+          style={{ padding: '0.75rem 1.25rem', background: 'none', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)', cursor: 'pointer', color: 'var(--text-primary)', minHeight: 'var(--tap-min)' }}
         >
           All Games
         </button>
@@ -162,31 +162,31 @@ function GameList({ games, onSelect, onClose }: GameListProps): React.ReactEleme
   return (
     <div
       style={{
-        position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)',
+        position: 'fixed', inset: 0, background: 'var(--bg-overlay)',
         display: 'flex', alignItems: 'flex-end', zIndex: 100,
       }}
       onClick={onClose}
     >
       <div
-        style={{ background: 'white', width: '100%', borderRadius: '12px 12px 0 0', padding: '1rem', maxHeight: '60dvh', overflowY: 'auto' }}
+        style={{ background: 'var(--bg-surface)', width: '100%', borderRadius: 'var(--radius-lg) var(--radius-lg) 0 0', padding: '1rem', maxHeight: '60dvh', overflowY: 'auto' }}
         onClick={e => e.stopPropagation()}
       >
-        <h3 style={{ margin: '0 0 1rem 0', fontSize: '1.1rem', fontWeight: 600 }}>Games</h3>
-        {games.length === 0 && <p style={{ color: '#999' }}>No games yet.</p>}
+        <h3 style={{ margin: '0 0 1rem 0', fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)' }}>Games</h3>
+        {games.length === 0 && <p style={{ color: 'var(--text-secondary)' }}>No games yet.</p>}
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
           {games.map(g => (
             <li
               key={g.id}
               onClick={() => void onSelect(g.id)}
               style={{
-                padding: '0.75rem 0.5rem', borderBottom: '1px solid #eee', cursor: 'pointer',
+                padding: '0.75rem 0.5rem', borderBottom: '1px solid var(--border-subtle)', cursor: 'pointer',
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               }}
             >
-              <span style={{ fontWeight: 500 }}>
+              <span style={{ fontWeight: 500, color: 'var(--text-primary)' }}>
                 {g.players.map(p => p.name).join(', ')}
               </span>
-              <span style={{ fontSize: '0.8rem', color: '#999' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                 {g.endedAt ? '✓ Ended' : '▶ Active'}
               </span>
             </li>
@@ -194,7 +194,7 @@ function GameList({ games, onSelect, onClose }: GameListProps): React.ReactEleme
         </ul>
         <button
           onClick={onClose}
-          style={{ marginTop: '1rem', width: '100%', padding: '0.75rem', border: 'none', borderRadius: '4px', background: '#f5f5f5', cursor: 'pointer', fontWeight: 600 }}
+          style={{ marginTop: '1rem', width: '100%', padding: '0.75rem', border: 'none', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', color: 'var(--text-primary)', cursor: 'pointer', fontWeight: 600, minHeight: 'var(--tap-min)' }}
         >
           Close
         </button>

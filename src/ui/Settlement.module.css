@@ -1,13 +1,18 @@
+/* Settlement screen — dark theme */
+
 .container {
   max-width: 480px;
   margin: 0 auto;
   padding: 1.5rem;
+  background: var(--bg-base);
+  min-height: 100dvh;
 }
 
 .title {
   font-size: 1.5rem;
   font-weight: 700;
   margin-bottom: 1.5rem;
+  color: var(--text-primary);
 }
 
 .section {
@@ -15,21 +20,22 @@
 }
 
 .sectionTitle {
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 600;
   margin-bottom: 0.75rem;
-  color: #555;
+  color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 }
 
 .list {
   list-style: none;
   padding: 0;
   margin: 0;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   overflow: hidden;
+  background: var(--bg-surface);
 }
 
 .standingRow,
@@ -37,8 +43,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.625rem 1rem;
-  border-bottom: 1px solid #e5e7eb;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  min-height: var(--tap-min);
 }
 
 .standingRow:last-child,
@@ -48,10 +55,11 @@
 
 .playerName {
   font-weight: 500;
+  color: var(--text-primary);
 }
 
 .transferText {
-  color: #374151;
+  color: var(--text-primary);
 }
 
 .amount {
@@ -60,15 +68,15 @@
 }
 
 .positive {
-  color: #16a34a;
+  color: var(--positive);
 }
 
 .negative {
-  color: #dc2626;
+  color: var(--negative);
 }
 
 .empty {
-  color: #6b7280;
+  color: var(--text-secondary);
   font-style: italic;
   padding: 0.75rem 0;
 }
@@ -76,34 +84,35 @@
 .actions {
   display: flex;
   gap: 0.75rem;
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 }
 
 .endButton,
 .newGameButton {
   flex: 1;
-  padding: 0.625rem 1rem;
+  padding: 0.75rem 1rem;
   border: none;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
+  min-height: var(--tap-min);
 }
 
 .endButton {
-  background: #ef4444;
-  color: white;
+  background: var(--negative);
+  color: var(--text-primary);
 }
 
 .endButton:hover {
-  background: #dc2626;
+  opacity: 0.88;
 }
 
 .newGameButton {
-  background: #2563eb;
-  color: white;
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .newGameButton:hover {
-  background: #1d4ed8;
+  opacity: 0.88;
 }

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import './tokens.css';
 import { AppProvider } from '../stores/GameContext';
 
 export const metadata: Metadata = {
