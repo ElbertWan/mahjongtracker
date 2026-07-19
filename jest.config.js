@@ -24,6 +24,13 @@ const customJestConfig = {
         '<rootDir>/src/app/**/__tests__/**/*.test.tsx',
       ],
       preset: 'ts-jest',
+      globals: {
+        'ts-jest': {
+          tsconfig: {
+            jsx: 'react',
+          },
+        },
+      },
       setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
     },
   ],
