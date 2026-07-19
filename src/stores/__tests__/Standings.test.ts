@@ -5,10 +5,10 @@ import type { Game, Player } from '../../domain/types';
 
 function makePlayers(): [Player, Player, Player, Player] {
   return [
-    { id: 'p1', name: 'Alice' },
-    { id: 'p2', name: 'Bob' },
-    { id: 'p3', name: 'Carol' },
-    { id: 'p4', name: 'Dave' },
+    { id: 'p1', name: 'Alice', wind: 'E' as const },
+    { id: 'p2', name: 'Bob', wind: 'S' as const },
+    { id: 'p3', name: 'Carol', wind: 'W' as const },
+    { id: 'p4', name: 'Dave', wind: 'N' as const },
   ];
 }
 
@@ -141,5 +141,52 @@ describe('Standings / GameStore.balances', () => {
   it('returns empty object when no game set', () => {
     const store = new GameStore();
     expect(store.balances).toEqual({});
+  });
+});
+
+describe('GameStore.pointBalances', () => {
+  let gs: GameStore;
+  let us: UndoStore;
+
+  beforeEach(() => {
+    gs = new GameStore();
+    us = new UndoStore();
+    runInAction(() => gs.setGame(makeGame()));
+  });
+
+  it('sum of point balances === 0 after self-draw (3 faan = 8 pts each)', () => {
+    runInAction(() =>
+      gs.addHand(
+        { winType: 'self-draw', winnerId: 'p1', discarderId: null, faan: 3, discardMode: null, createdAt: 1 },
+        us,
+      ),
+    );
+    const pts = gs.pointBalances;
+    // 3 faan → base=8; each loser pays 8 pts; winner gains 24 pts
+    expect(pts['p1']).toBe(24);
+    expect(pts['p2']).toBe(-8);
+    expect(pts['p3']).toBe(-8);
+    expect(pts['p4']).toBe(-8);
+    const sum = Object.values(pts).reduce((s, v) => s + v, 0);
+    expect(sum).toBe(0);
+  });
+
+  it('sum of point balances === 0 after discard pays-all', () => {
+    runInAction(() =>
+      gs.addHand(
+        { winType: 'discard', winnerId: 'p1', discarderId: 'p2', faan: 3, discardMode: 'pays-all', createdAt: 1 },
+        us,
+      ),
+    );
+    const pts = gs.pointBalances;
+    expect(pts['p1']).toBe(16); // 2*8
+    expect(pts['p2']).toBe(-16);
+    const sum = Object.values(pts).reduce((s, v) => s + v, 0);
+    expect(sum).toBe(0);
+  });
+
+  it('returns empty object when no game set', () => {
+    const store = new GameStore();
+    expect(store.pointBalances).toEqual({});
   });
 });

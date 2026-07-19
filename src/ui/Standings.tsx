@@ -32,6 +32,7 @@ export const Standings = observer(function Standings({
   }
 
   const balances = store.balances;
+  const pointBalances = store.pointBalances;
 
   // Build sorted rows: leader first (highest balance)
   const rows = game.players
@@ -39,6 +40,7 @@ export const Standings = observer(function Standings({
       player,
       playerIndex,
       balance: balances[player.id] ?? 0,
+      points: pointBalances[player.id] ?? 0,
     }))
     .sort((a, b) => b.balance - a.balance);
 
@@ -67,7 +69,7 @@ export const Standings = observer(function Standings({
               key={row.player.id}
               className={styles.row}
               role="listitem"
-              aria-label={`${rank + 1}. ${row.player.name}, ${formatCents(row.balance)}`}
+              aria-label={`${rank + 1}. ${row.player.name}, ${row.points >= 0 ? '+' : ''}${row.points} points, ${formatCents(row.balance)}`}
             >
               <span className={styles.rank} aria-hidden="true">
                 {RANK_ICONS[rank]}
@@ -85,6 +87,12 @@ export const Standings = observer(function Standings({
                 aria-label={`${isPositive ? 'plus' : ''}${formatCents(row.balance)}`}
               >
                 {isPositive ? '+' : ''}{formatCents(row.balance)}
+              </span>
+              <span
+                className={`${styles.points} ${amountClass}`}
+                aria-label={`${row.points >= 0 ? 'plus ' : ''}${row.points} points`}
+              >
+                {row.points >= 0 ? '+' : ''}{row.points} pts
               </span>
             </div>
           );

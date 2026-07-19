@@ -1,7 +1,7 @@
 import { makeAutoObservable } from 'mobx';
 import type { DiscardMode, Game, Hand, PlayerId, WinType } from '../domain/types';
 import { validateHand } from '../domain/scoring';
-import { computeBalances } from '../domain/replay';
+import { computeBalances, computePointBalances } from '../domain/replay';
 import type { UndoStore } from './UndoStore';
 
 export interface AddHandParams {
@@ -39,6 +39,11 @@ export class GameStore {
   get balances(): Record<PlayerId, number> {
     if (!this.game) return {};
     return computeBalances(this.game);
+  }
+
+  get pointBalances(): Record<PlayerId, number> {
+    if (!this.game) return {};
+    return computePointBalances(this.game);
   }
 
   addHand(
