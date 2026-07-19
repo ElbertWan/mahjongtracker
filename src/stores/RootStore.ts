@@ -63,7 +63,7 @@ export class RootStore {
     await this.repo.setActiveGameId(game.id);
   }
 
-  async setActiveGame(gameId: string): Promise<void> {
+  async setActiveGame(gameId: string | null): Promise<void> {
     this.sessionStore.setActiveGame(gameId);
     const game = this.sessionStore.getActiveGame();
     if (game) {

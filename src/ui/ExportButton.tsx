@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useGameStore } from '../stores';
 import { settle } from '../domain/settlement';
@@ -11,6 +11,11 @@ export const ExportButton = observer(function ExportButton(): React.ReactElement
   const gameStore = useGameStore();
   const game = gameStore.game;
   const [copied, setCopied] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+  }, []);
 
   if (!game) {
     return <></>;
@@ -21,9 +26,8 @@ export const ExportButton = observer(function ExportButton(): React.ReactElement
 
   // Build sorted rows: leader first (highest balance)
   const rows = game.players
-    .map((player, playerIndex) => ({
+    .map((player) => ({
       player,
-      playerIndex,
       balance: balances[player.id] ?? 0,
       points: pointBalances[player.id] ?? 0,
     }))
@@ -82,7 +86,8 @@ export const ExportButton = observer(function ExportButton(): React.ReactElement
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error('Failed to copy to clipboard:', err);
     }

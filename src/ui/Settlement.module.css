@@ -1,0 +1,109 @@
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.section {
+  margin-bottom: 1.5rem;
+}
+
+.sectionTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.standingRow,
+.transferRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.standingRow:last-child,
+.transferRow:last-child {
+  border-bottom: none;
+}
+
+.playerName {
+  font-weight: 500;
+}
+
+.transferText {
+  color: #374151;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.positive {
+  color: #16a34a;
+}
+
+.negative {
+  color: #dc2626;
+}
+
+.empty {
+  color: #6b7280;
+  font-style: italic;
+  padding: 0.75rem 0;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.endButton,
+.newGameButton {
+  flex: 1;
+  padding: 0.625rem 1rem;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.endButton {
+  background: #ef4444;
+  color: white;
+}
+
+.endButton:hover {
+  background: #dc2626;
+}
+
+.newGameButton {
+  background: #2563eb;
+  color: white;
+}
+
+.newGameButton:hover {
+  background: #1d4ed8;
+}
