@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { useGameStore, useUndoStore } from '../stores';
+import { useGameStore } from '../stores';
 import { formatCents } from './format';
 import styles from './Standings.module.css';
 
