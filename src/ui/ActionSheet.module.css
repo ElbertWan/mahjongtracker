@@ -1,0 +1,147 @@
+/* Bottom sheet for hand actions */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 40;
+  transition: opacity 0.2s;
+}
+
+.sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: oklch(0.15 0.015 65);
+  border-top: 1px solid oklch(0.25 0.015 70);
+  border-top-left-radius: 1rem;
+  border-top-right-radius: 1rem;
+  z-index: 50;
+  max-height: 60vh;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.sheet.open {
+  transform: translateY(0);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.handle {
+  align-self: center;
+  width: 2rem;
+  height: 0.25rem;
+  background-color: oklch(0.35 0.020 70);
+  border-radius: 0.125rem;
+  margin-bottom: 0.5rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 0.5rem;
+}
+
+.title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: oklch(0.78 0.155 72);
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.actionButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  background-color: oklch(0.20 0.020 65);
+  border: 1px solid oklch(0.30 0.020 70);
+  border-radius: 0.5rem;
+  color: white;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  text-align: center;
+}
+
+.actionButton:hover {
+  background-color: oklch(0.25 0.025 65);
+  border-color: oklch(0.35 0.025 70);
+}
+
+.actionButton:active {
+  background-color: oklch(0.30 0.030 65);
+}
+
+.actionLabel {
+  display: block;
+  font-weight: 600;
+}
+
+.deleteButton {
+  background-color: oklch(0.20 0.050 20);
+  border-color: oklch(0.30 0.050 20);
+}
+
+.deleteButton:hover {
+  background-color: oklch(0.25 0.055 20);
+  border-color: oklch(0.35 0.055 20);
+}
+
+.deleteButton:active {
+  background-color: oklch(0.30 0.060 20);
+}
+
+.deleteButton.confirming {
+  background-color: oklch(0.30 0.080 20);
+  border-color: oklch(0.40 0.080 20);
+}
+
+.confirmHint {
+  display: block;
+  font-size: 0.75rem;
+  color: oklch(0.72 0.175 145);
+  font-weight: normal;
+  margin-top: 0.25rem;
+}
+
+.cancelButton {
+  min-height: 44px;
+  padding: 0.75rem 1rem;
+  background-color: oklch(0.20 0.020 65);
+  border: 1px solid oklch(0.30 0.020 70);
+  border-radius: 0.5rem;
+  color: oklch(0.70 0.050 70);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+  margin-top: 0.5rem;
+}
+
+.cancelButton:hover {
+  background-color: oklch(0.25 0.025 65);
+  border-color: oklch(0.35 0.025 70);
+}
+
+.cancelButton:active {
+  background-color: oklch(0.30 0.030 65);
+}

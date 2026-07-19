@@ -1,23 +1,29 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useGameStore } from '../stores';
 import { HandRow } from './HandRow';
+import { ActionSheet } from './ActionSheet';
+import styles from './RoundLog.module.css';
+import { undoStore } from '../stores/UndoStore';
 import type { Hand } from '../domain/types';
 
 /**
  * RoundLog — Display all hands in a game with edit/delete/undo capabilities.
  * Lists hands in descending seq order (newest first) by default.
+ * Actions (edit/delete) are accessed via a bottom sheet on row tap.
  */
 export const RoundLog = observer(function RoundLog() {
   const store = useGameStore();
   const [showVoided, setShowVoided] = useState(true);
   const [editingHand, setEditingHand] = useState<Hand | null>(null);
+  const [selectedHandForAction, setSelectedHandForAction] = useState<Hand | null>(null);
+  const actionSheetRef = useRef<HTMLDivElement>(null);
 
   const game = store.game;
   if (!game) {
-    return <div className="p-4 text-gray-600">No game active</div>;
+    return <div className={styles.container}>No game active</div>;
   }
 
   // Sort hands in descending seq order (newest first)
@@ -26,38 +32,50 @@ export const RoundLog = observer(function RoundLog() {
     ? sortedHands
     : sortedHands.filter((h) => !h.voided);
 
-  const handleEdit = (hand: Hand) => {
-    setEditingHand(hand);
-    // TODO: Open HandForm modal when S-4 is ready
+  const handleRowTap = (hand: Hand) => {
+    setSelectedHandForAction(hand);
   };
 
-  const handleDelete = (handId: string) => {
-    store.voidHand(handId);
+  const handleEdit = () => {
+    if (selectedHandForAction) {
+      setEditingHand(selectedHandForAction);
+      // TODO: Open HandForm modal when S-4 is ready
+    }
+  };
+
+  const handleDelete = () => {
+    if (selectedHandForAction) {
+      store.voidHand(selectedHandForAction.id, undoStore);
+    }
+  };
+
+  const handleCloseActionSheet = () => {
+    setSelectedHandForAction(null);
   };
 
   const handleUndo = () => {
-    store.undo();
+    undoStore.undo();
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.container}>
       {/* Header and controls */}
-      <div className="flex items-center justify-between border-b pb-4">
-        <h2 className="text-2xl font-bold">Round Log</h2>
-        <div className="flex items-center gap-4">
-          <label className="flex items-center gap-2">
+      <div className={styles.header}>
+        <h2 className={styles.title}>Round Log</h2>
+        <div className={styles.controls}>
+          <label className={styles.checkboxLabel}>
             <input
               type="checkbox"
               checked={showVoided}
               onChange={(e) => setShowVoided(e.target.checked)}
-              className="h-4 w-4"
+              className={styles.checkbox}
             />
-            <span className="text-sm">Show voided</span>
+            <span>Show voided</span>
           </label>
           <button
             onClick={handleUndo}
-            disabled={store.canUndo()}
-            className="rounded bg-gray-300 px-4 py-2 text-sm font-semibold disabled:opacity-50"
+            disabled={!undoStore.canUndo}
+            className={styles.undoButton}
           >
             Undo
           </button>
@@ -66,36 +84,45 @@ export const RoundLog = observer(function RoundLog() {
 
       {/* Hands list */}
       {displayedHands.length === 0 ? (
-        <div className="py-8 text-center text-gray-500">
+        <div className={styles.emptyState}>
           {game.hands.length === 0
             ? 'No hands recorded yet'
             : 'All hands voided'}
         </div>
       ) : (
-        <div className="border rounded-lg shadow-sm">
+        <div className={styles.handsList}>
           {displayedHands.map((hand) => (
             <HandRow
               key={hand.id}
               hand={hand}
               game={game}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
+              onTap={handleRowTap}
             />
           ))}
         </div>
       )}
 
+      {/* Action sheet for edit/delete */}
+      <ActionSheet
+        ref={actionSheetRef}
+        isOpen={selectedHandForAction !== null}
+        onClose={handleCloseActionSheet}
+        handSeq={selectedHandForAction?.seq ?? 0}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+
       {/* Editing modal placeholder */}
       {editingHand && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="rounded bg-white p-8 shadow-lg">
-            <h3 className="text-xl font-bold">Edit Hand #{editingHand.seq}</h3>
-            <p className="py-4 text-gray-600">
+        <div className={styles.editModal}>
+          <div className={styles.editModalContent}>
+            <h3 className={styles.editModalTitle}>Edit Hand #{editingHand.seq}</h3>
+            <p className={styles.editModalText}>
               Hand editing form (S-4 HandForm) will go here
             </p>
             <button
               onClick={() => setEditingHand(null)}
-              className="rounded bg-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-400"
+              className={styles.editModalButton}
             >
               Close
             </button>

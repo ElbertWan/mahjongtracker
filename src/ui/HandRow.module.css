@@ -1,0 +1,136 @@
+/* Hand row styling with dark theme and player colors */
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid oklch(0.25 0.015 70);
+  background-color: oklch(0.15 0.015 65);
+  cursor: pointer;
+  transition: background-color 0.2s;
+  min-height: 44px;
+}
+
+.row:hover {
+  background-color: oklch(0.20 0.020 65);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row.voided {
+  opacity: 0.6;
+  background-color: oklch(0.18 0.010 65);
+}
+
+/* Seq and voided badge */
+.seqGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 60px;
+}
+
+.seq {
+  font-family: 'Courier New', monospace;
+  font-size: 0.875rem;
+  font-weight: bold;
+  color: oklch(0.78 0.155 72);
+}
+
+.voidedBadge {
+  display: inline-block;
+  border-radius: 0.25rem;
+  background-color: oklch(0.35 0.050 0);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+}
+
+/* Hand details */
+.details {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.875rem;
+  flex: 1;
+}
+
+.detailGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.detailLabel {
+  font-size: 0.75rem;
+  color: oklch(0.45 0.015 70);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.detailValue {
+  font-weight: 600;
+  color: white;
+}
+
+.detailValue.tabularNums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Payment amount */
+.paymentGroup {
+  text-align: right;
+  min-width: 80px;
+}
+
+.paymentLabel {
+  font-size: 0.75rem;
+  color: oklch(0.45 0.015 70);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.paymentAmount {
+  font-weight: bold;
+  font-size: 1rem;
+  font-family: 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.paymentAmount.positive {
+  color: oklch(0.72 0.175 145);
+}
+
+.paymentAmount.negative {
+  color: oklch(0.65 0.200 22);
+}
+
+/* Player color mapping */
+.playerColor {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  margin-right: 0.25rem;
+  vertical-align: middle;
+}
+
+.playerBlue {
+  background-color: oklch(0.50 0.180 250);
+}
+
+.playerCoral {
+  background-color: oklch(0.50 0.180 30);
+}
+
+.playerGreen {
+  background-color: oklch(0.50 0.180 145);
+}
+
+.playerViolet {
+  background-color: oklch(0.50 0.180 310);
+}
