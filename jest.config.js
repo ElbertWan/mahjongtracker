@@ -19,9 +19,11 @@ const customJestConfig = {
       displayName: 'ui',
       testEnvironment: 'jsdom',
       testMatch: [
+        '<rootDir>/src/ui/**/__tests__/**/*.test.ts',
         '<rootDir>/src/ui/**/__tests__/**/*.test.tsx',
         '<rootDir>/src/app/**/__tests__/**/*.test.tsx',
       ],
+      preset: 'ts-jest',
       setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
     },
   ],
