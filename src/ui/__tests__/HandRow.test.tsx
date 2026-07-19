@@ -56,7 +56,8 @@ describe('HandRow', () => {
 
   it('renders winner name', () => {
     render(<HandRow hand={makeHand({ winnerId: 'p2' })} game={makeGame()} />);
-    expect(screen.getByText('Bob')).toBeInTheDocument();
+    const detailsSection = screen.getByText('Winner');
+    expect(detailsSection.closest('.details')).toHaveTextContent('Bob');
   });
 
   it('renders faan value', () => {
@@ -70,5 +71,27 @@ describe('HandRow', () => {
     render(<HandRow hand={hand} game={makeGame()} onTap={onTap} />);
     fireEvent.click(screen.getByText('#1'));
     expect(onTap).toHaveBeenCalledWith(hand);
+  });
+
+  it('renders all 4 player deltas', () => {
+    const game = makeGame();
+    const hand = makeHand({ seq: 1, winnerId: 'p1', faan: 3 });
+    render(<HandRow hand={hand} game={game} />);
+
+    // Self-draw 3 faan at 100 cents/point = 8 points * 100 cents = 800 cents per player
+    // Winner gains 2400 (800 * 3), each loser loses 800
+
+    // Verify deltas are shown (should show positive for winner, negative for losers)
+    const allText = document.body.textContent || '';
+    expect(allText).toContain('+$24.00'); // Winner gains $24
+    expect(allText).toContain('-$8.00'); // Losers lose $8
+
+    // Verify all player names appear in delta list
+    const deltaList = document.querySelector('.deltaList');
+    expect(deltaList).toBeInTheDocument();
+    expect(deltaList?.textContent).toContain('Alice');
+    expect(deltaList?.textContent).toContain('Bob');
+    expect(deltaList?.textContent).toContain('Carol');
+    expect(deltaList?.textContent).toContain('Dave');
   });
 });

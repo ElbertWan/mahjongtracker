@@ -109,6 +109,50 @@
   color: oklch(0.65 0.200 22);
 }
 
+/* Delta list (all players' amounts) */
+.deltaList {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.deltaItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.playerName {
+  color: oklch(0.62 0.012 70);
+  text-align: right;
+  flex: 1;
+}
+
+.deltaAmount {
+  font-weight: 600;
+  font-family: 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 4.5rem;
+}
+
+.deltaAmount.positive {
+  color: oklch(0.72 0.175 145);
+}
+
+.deltaAmount.negative {
+  color: oklch(0.65 0.200 22);
+}
+
+.deltaAmount.neutral {
+  color: oklch(0.45 0.015 70);
+}
+
 /* Player color mapping */
 .playerColor {
   display: inline-block;

@@ -61,6 +61,30 @@ export function paymentsForHand(hand: Hand, game: Game): Payment[] {
   throw new Error(`Invalid winType: ${String(hand.winType)}`);
 }
 
+/**
+ * Compute the net delta (in cents) for each player in a hand.
+ * @param hand - The hand to analyze
+ * @param game - The game context
+ * @returns Record mapping PlayerId to delta in cents (positive = gain, negative = loss)
+ */
+export function deltaPerPlayer(hand: Hand, game: Game): Record<PlayerId, number> {
+  const deltas: Record<PlayerId, number> = {};
+
+  // Initialize all players to 0
+  for (const player of game.players) {
+    deltas[player.id] = 0;
+  }
+
+  // Apply payments
+  const payments = paymentsForHand(hand, game);
+  for (const payment of payments) {
+    deltas[payment.fromId] -= payment.cents;
+    deltas[payment.toId] += payment.cents;
+  }
+
+  return deltas;
+}
+
 export function validateHand(
   hand: Hand,
   game: Game,

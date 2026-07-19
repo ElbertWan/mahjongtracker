@@ -3,8 +3,8 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
 import type { Hand, Game } from '../domain/types';
-import { paymentsForHand, faanToBase } from '../domain/scoring';
-import { formatCents } from './format';
+import { faanToBase, deltaPerPlayer } from '../domain/scoring';
+import { formatDelta } from './format';
 import styles from './HandRow.module.css';
 
 interface HandRowProps {
@@ -32,12 +32,7 @@ export const HandRow = observer(function HandRow({
     : null;
 
   const basePoints = faanToBase(hand.faan);
-  const payments = paymentsForHand(hand, game);
-
-  // Determine winner's total gain (sum of all payments to winner)
-  const winnerGain = payments
-    .filter((p) => p.toId === hand.winnerId)
-    .reduce((sum, p) => sum + p.cents, 0);
+  const deltas = deltaPerPlayer(hand, game);
 
   const handleClick = () => {
     onTap?.(hand);
@@ -91,17 +86,22 @@ export const HandRow = observer(function HandRow({
         </div>
       </div>
 
-      {/* Payment amounts (winner's gain) */}
+      {/* Payment amounts (all players' deltas) */}
       <div className={styles.paymentGroup}>
-        <div className={styles.paymentLabel}>Winner Gets</div>
-        <div
-          className={`${styles.paymentAmount} ${
-            winnerGain > 0 ? styles.positive : styles.negative
-          }`}
-        >
-          {winnerGain > 0 ? '+' : ''}
-          {formatCents(winnerGain)}
-        </div>
+        <div className={styles.paymentLabel}>Deltas</div>
+        <ul className={styles.deltaList}>
+          {game.players.map((player) => {
+            const delta = deltas[player.id] ?? 0;
+            return (
+              <li key={player.id} className={styles.deltaItem}>
+                <span className={styles.playerName}>{player.name}</span>
+                <span className={`${styles.deltaAmount} ${delta > 0 ? styles.positive : delta < 0 ? styles.negative : styles.neutral}`}>
+                  {formatDelta(delta)}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </div>
   );
