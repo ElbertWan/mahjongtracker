@@ -258,6 +258,22 @@ describe('paymentsForHand — draw', () => {
   });
 });
 
+// ─── paymentsForHand: invalid winType throws ─────────────────────────────────
+
+describe('paymentsForHand — defense-in-depth: invalid winType throws', () => {
+  it('throws on garbage winType (does not silently create money)', () => {
+    const game = makeGame();
+    const hand = makeHand({ winType: 'garbage' as any, winnerId: 'p1' });
+    expect(() => paymentsForHand(hand, game)).toThrow('Invalid winType');
+  });
+
+  it('throws on empty-string winType', () => {
+    const game = makeGame();
+    const hand = makeHand({ winType: '' as any, winnerId: 'p1' });
+    expect(() => paymentsForHand(hand, game)).toThrow('Invalid winType');
+  });
+});
+
 // ─── computeBalances ─────────────────────────────────────────────────────────
 
 describe('computeBalances', () => {
@@ -392,6 +408,64 @@ describe('validateHand', () => {
   it('rejects invalid rateCents', () => {
     const errors = validateHand(makeHand(), makeGame({ rateCents: NaN }));
     expect(errors.some((e) => e.field === 'rateCents')).toBe(true);
+  });
+
+  // ── Security: winType validation ────────────────────────────────────────────
+
+  it('rejects empty-string winType', () => {
+    const errors = validateHand(makeHand({ winType: '' as any }), makeGame());
+    expect(errors.some((e) => e.field === 'winType')).toBe(true);
+  });
+
+  it('rejects arbitrary garbage winType', () => {
+    const errors = validateHand(makeHand({ winType: 'evil' as any }), makeGame());
+    expect(errors.some((e) => e.field === 'winType')).toBe(true);
+  });
+
+  it('returns early on invalid winType (no other errors mixed in)', () => {
+    const errors = validateHand(makeHand({ winType: 'bad' as any }), makeGame());
+    expect(errors).toHaveLength(1);
+    expect(errors[0].field).toBe('winType');
+  });
+
+  // ── Security: discardMode validation ────────────────────────────────────────
+
+  it('rejects garbage discardMode', () => {
+    const errors = validateHand(makeHand({ discardMode: 'both' as any }), makeGame());
+    expect(errors.some((e) => e.field === 'discardMode')).toBe(true);
+  });
+
+  it('accepts null discardMode', () => {
+    const errors = validateHand(makeHand({ discardMode: null }), makeGame());
+    expect(errors.filter((e) => e.field === 'discardMode')).toHaveLength(0);
+  });
+
+  it('accepts pays-all discardMode', () => {
+    const errors = validateHand(makeHand({ discardMode: 'pays-all' }), makeGame());
+    expect(errors.filter((e) => e.field === 'discardMode')).toHaveLength(0);
+  });
+
+  it('accepts split discardMode', () => {
+    const errors = validateHand(makeHand({ discardMode: 'split' }), makeGame());
+    expect(errors.filter((e) => e.field === 'discardMode')).toHaveLength(0);
+  });
+
+  // ── Security: self-draw discarderId must be null ─────────────────────────────
+
+  it('rejects self-draw with non-null discarderId', () => {
+    const errors = validateHand(
+      makeHand({ winType: 'self-draw', winnerId: 'p1', discarderId: 'p2' }),
+      makeGame(),
+    );
+    expect(errors.some((e) => e.field === 'discarderId')).toBe(true);
+  });
+
+  it('accepts self-draw with null discarderId', () => {
+    const errors = validateHand(
+      makeHand({ winType: 'self-draw', winnerId: 'p1', discarderId: null }),
+      makeGame(),
+    );
+    expect(errors.filter((e) => e.field === 'discarderId')).toHaveLength(0);
   });
 });
 

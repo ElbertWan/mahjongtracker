@@ -15,6 +15,9 @@ const FAAN_TABLE: readonly number[] = [
   128, // 9
 ];
 
+const VALID_WIN_TYPES = new Set<string>(['self-draw', 'discard', 'draw']);
+const VALID_DISCARD_MODES = new Set<string | null>(['pays-all', 'split', null]);
+
 export function faanToBase(faan: number): number {
   if (faan <= 9) return FAAN_TABLE[faan] ?? 128;
   return 256;
@@ -34,24 +37,28 @@ export function paymentsForHand(hand: Hand, game: Game): Payment[] {
     return losers.map((fromId) => ({ fromId, toId: winnerId, cents: full }));
   }
 
-  // discard
-  const discarderId = hand.discarderId as PlayerId;
-  const effectiveMode = hand.discardMode ?? game.defaultDiscardMode;
+  if (hand.winType === 'discard') {
+    const discarderId = hand.discarderId as PlayerId;
+    const effectiveMode = hand.discardMode ?? game.defaultDiscardMode;
 
-  if (effectiveMode === 'pays-all') {
-    return [{ fromId: discarderId, toId: winnerId, cents: 2 * full }];
+    if (effectiveMode === 'pays-all') {
+      return [{ fromId: discarderId, toId: winnerId, cents: 2 * full }];
+    }
+
+    // split: two non-discard losers each pay halfFloor(full);
+    // discarder pays the remainder so winner gets exactly 2*full
+    const otherLosers = losers.filter((id) => id !== discarderId);
+    const eachHalf = halfFloor(full);
+    const discarderPays = 2 * full - 2 * eachHalf;
+
+    return [
+      { fromId: discarderId, toId: winnerId, cents: discarderPays },
+      ...otherLosers.map((fromId) => ({ fromId, toId: winnerId, cents: eachHalf })),
+    ];
   }
 
-  // split: two non-discard losers each pay halfFloor(full);
-  // discarder pays the remainder so winner gets exactly 2*full
-  const otherLosers = losers.filter((id) => id !== discarderId);
-  const eachHalf = halfFloor(full);
-  const discarderPays = 2 * full - 2 * eachHalf;
-
-  return [
-    { fromId: discarderId, toId: winnerId, cents: discarderPays },
-    ...otherLosers.map((fromId) => ({ fromId, toId: winnerId, cents: eachHalf })),
-  ];
+  // Defense-in-depth: should never reach here after validateHand
+  throw new Error(`Invalid winType: ${String(hand.winType)}`);
 }
 
 export function validateHand(
@@ -60,6 +67,18 @@ export function validateHand(
 ): ValidationError[] {
   const errors: ValidationError[] = [];
   const playerIds = new Set(game.players.map((p) => p.id));
+
+  // Validate winType first — other checks branch on it
+  if (!VALID_WIN_TYPES.has(hand.winType as string)) {
+    errors.push({ field: 'winType', message: `winType must be 'self-draw', 'discard', or 'draw'` });
+    // Can't safely branch further without a valid winType
+    return errors;
+  }
+
+  // Validate discardMode
+  if (!VALID_DISCARD_MODES.has(hand.discardMode as string | null)) {
+    errors.push({ field: 'discardMode', message: `discardMode must be 'pays-all', 'split', or null` });
+  }
 
   // Validate faan
   if (
@@ -96,6 +115,13 @@ export function validateHand(
   // self-draw / discard require a valid winnerId
   if (hand.winnerId === null || !playerIds.has(hand.winnerId)) {
     errors.push({ field: 'winnerId', message: 'winnerId must be a player in this game' });
+  }
+
+  if (hand.winType === 'self-draw') {
+    // discarderId must be null for self-draw
+    if (hand.discarderId !== null) {
+      errors.push({ field: 'discarderId', message: 'self-draw must have null discarderId' });
+    }
   }
 
   if (hand.winType === 'discard') {

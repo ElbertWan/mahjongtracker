@@ -44,6 +44,8 @@ export interface Transfer {
 
 export type ValidationError =
   | { field: 'faan'; message: string }
+  | { field: 'winType'; message: string }
+  | { field: 'discardMode'; message: string }
   | { field: 'winnerId'; message: string }
   | { field: 'discarderId'; message: string }
   | { field: 'rateCents'; message: string };
