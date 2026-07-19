@@ -116,9 +116,11 @@ function validateStoredHand(raw: unknown, playerIds: Set<string>): Hand | null {
   if (winType === 'self-draw') {
     if (discarderId !== null) return null;
   } else if (winType === 'discard') {
-    if (discarderId !== null && (!isNonEmptyString(discarderId) || !playerIds.has(discarderId))) {
+    // Must have a valid discarderId that is not null and not the winner
+    if (discarderId === null || !isNonEmptyString(discarderId) || !playerIds.has(discarderId as string)) {
       return null;
     }
+    if (discarderId === winnerId) return null;
   }
 
   return {

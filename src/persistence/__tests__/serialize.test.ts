@@ -176,5 +176,36 @@ describe('serialize', () => {
       expect(() => fromStored({ id: 'x', players: 'not-array' })).not.toThrow();
       expect(fromStored({ id: 'x', players: 'not-array' })).toBeNull();
     });
+
+    it('drops discard hand with null discarderId (zero-sum attack)', () => {
+      const game = makeGame({
+        hands: [makeHand({ winType: 'discard', winnerId: 'p1', discarderId: null, discardMode: 'pays-all' })],
+      });
+      const stored = toStored(game);
+      // Force discarderId to null to simulate tampered IDB record
+      const tamperedHand = { ...stored.hands[0], discarderId: null };
+      const tamperedStored = { ...stored, hands: [tamperedHand] };
+      const restored = fromStored(tamperedStored);
+      // Corrupt hand must be dropped, not silently accepted
+      expect(restored?.hands).toHaveLength(0);
+    });
+
+    it('drops discard hand where discarderId === winnerId (self-pay attack)', () => {
+      const game = makeGame({
+        hands: [makeHand({ winType: 'discard', winnerId: 'p1', discarderId: 'p1', discardMode: 'pays-all' })],
+      });
+      const stored = toStored(game);
+      const restored = fromStored(stored);
+      expect(restored?.hands).toHaveLength(0);
+    });
+
+    it('accepts valid discard hand (discarderId is a different player)', () => {
+      const game = makeGame({
+        hands: [makeHand({ winType: 'discard', winnerId: 'p1', discarderId: 'p2', discardMode: 'pays-all' })],
+      });
+      const restored = fromStored(toStored(game));
+      expect(restored?.hands).toHaveLength(1);
+      expect(restored?.hands[0].discarderId).toBe('p2');
+    });
   });
 });
