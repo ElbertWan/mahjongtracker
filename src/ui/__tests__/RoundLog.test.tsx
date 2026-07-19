@@ -2,12 +2,14 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { RoundLog } from '../RoundLog';
 import { GameStore } from '../../stores/GameStore';
+import { UndoStore } from '../../stores/UndoStore';
 import * as GameContextModule from '../../stores/GameContext';
 import type { Game, Hand, Player } from '../../domain/types';
 
-// Mock useGameStore for testing
+// Mock useGameStore and useUndoStore for testing
 jest.mock('../../stores/GameContext', () => ({
   useGameStore: jest.fn(),
+  useUndoStore: jest.fn(),
   GameStoreProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
@@ -49,12 +51,13 @@ function makeHand(overrides?: Partial<Hand>): Hand {
 /**
  * Helper to set up GameStore for a test
  */
-function setupGameStore(game?: Game | null): GameStore {
+function setupStores(game?: Game | null): { store: GameStore; undoStore: UndoStore } {
   const store = new GameStore();
+  const undoStore = new UndoStore();
   if (game) {
     store.setGame(game);
   }
-  return store;
+  return { store, undoStore };
 }
 
 describe('RoundLog', () => {
@@ -63,8 +66,9 @@ describe('RoundLog', () => {
   });
 
   it('renders "No game active" when no game is loaded', () => {
-    const store = setupGameStore();
+    const { store, undoStore } = setupStores();
     (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
 
     render(<RoundLog />);
 
@@ -80,8 +84,9 @@ describe('RoundLog', () => {
       ],
     });
 
-    const store = setupGameStore(game);
+    const { store, undoStore } = setupStores(game);
     (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
 
     render(<RoundLog />);
 
@@ -102,8 +107,9 @@ describe('RoundLog', () => {
       ],
     });
 
-    const store = setupGameStore(game);
+    const { store, undoStore } = setupStores(game);
     (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
 
     render(<RoundLog />);
 
@@ -121,8 +127,9 @@ describe('RoundLog', () => {
       ],
     });
 
-    const store = setupGameStore(game);
+    const { store, undoStore } = setupStores(game);
     (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
 
     render(<RoundLog />);
 
@@ -145,8 +152,9 @@ describe('RoundLog', () => {
       ],
     });
 
-    const store = setupGameStore(game);
+    const { store, undoStore } = setupStores(game);
     (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
 
     render(<RoundLog />);
 
@@ -160,8 +168,9 @@ describe('RoundLog', () => {
   it('shows "No hands recorded yet" when game has no hands', () => {
     const game = makeGame({ hands: [] });
 
-    const store = setupGameStore(game);
+    const { store, undoStore } = setupStores(game);
     (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
 
     render(<RoundLog />);
 
@@ -172,12 +181,15 @@ describe('RoundLog', () => {
     const hand = makeHand({ id: 'h1', seq: 1 });
     const game = makeGame({ hands: [hand] });
 
-    const store = setupGameStore(game);
+    const { store, undoStore } = setupStores(game);
     (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
 
     render(<RoundLog />);
 
-    // Click the Edit button
+    // Tap the HandRow to open ActionSheet
+    fireEvent.click(screen.getByText('#1').closest('[role="button"]')!);
+    // Click the Edit button in ActionSheet
     fireEvent.click(screen.getByRole('button', { name: /edit/i }));
 
     // The modal should appear with the hand seq
@@ -188,17 +200,76 @@ describe('RoundLog', () => {
     const hand = makeHand({ id: 'h1', seq: 1 });
     const game = makeGame({ hands: [hand] });
 
-    const store = setupGameStore(game);
+    const { store, undoStore } = setupStores(game);
     (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
 
     render(<RoundLog />);
 
-    // Open the modal
+    // Tap the HandRow to open ActionSheet
+    fireEvent.click(screen.getByText('#1').closest('[role="button"]')!);
+    // Click the Edit button in ActionSheet
     fireEvent.click(screen.getByRole('button', { name: /edit/i }));
     expect(screen.getByText(/Edit Hand #1/)).toBeInTheDocument();
 
     // Close the modal
     fireEvent.click(screen.getByRole('button', { name: /close/i }));
     expect(screen.queryByText(/Edit Hand #1/)).not.toBeInTheDocument();
+  });
+
+  it('calls store.voidHand with correct handId and undoStore when delete is confirmed', () => {
+    const hand = makeHand({ id: 'h1', seq: 1 });
+    const game = makeGame({ hands: [hand] });
+
+    const { store, undoStore } = setupStores(game);
+
+    jest.spyOn(store, 'voidHand');
+    (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
+
+    render(<RoundLog />);
+
+    // Click on the hand row to open action sheet
+    fireEvent.click(screen.getByText('#1'));
+
+    // Click delete (first tap - shows confirmation)
+    const deleteBtn = screen.getByRole('button', { name: /delete/i });
+    fireEvent.click(deleteBtn);
+
+    // Click delete again (second tap - confirms)
+    fireEvent.click(deleteBtn);
+
+    // Verify voidHand was called with correct args
+    expect(store.voidHand).toHaveBeenCalledWith('h1', undoStore);
+  });
+
+  it('calls undoStore.undo when Undo button is clicked', () => {
+    const hand = makeHand({ id: 'h1', seq: 1 });
+    const game = makeGame({ hands: [hand] });
+
+    const { store, undoStore } = setupStores(game);
+
+    jest.spyOn(undoStore, 'undo');
+    (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
+    (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
+
+    // Add a command to undo stack before rendering so undo is enabled
+    undoStore.push({
+      label: 'Test command',
+      undo: jest.fn(),
+      redo: jest.fn(),
+    });
+
+    render(<RoundLog />);
+
+    // Undo button should be enabled (non-empty undo stack)
+    const undoBtn = screen.getByRole('button', { name: /undo/i });
+    expect(undoBtn).not.toBeDisabled();
+
+    // Click Undo
+    fireEvent.click(undoBtn);
+
+    // Verify undo was called
+    expect(undoStore.undo).toHaveBeenCalled();
   });
 });

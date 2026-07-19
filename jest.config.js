@@ -12,6 +12,7 @@ const customJestConfig = {
       testMatch: [
         '<rootDir>/src/domain/**/__tests__/**/*.test.ts',
         '<rootDir>/src/stores/**/__tests__/**/*.test.ts',
+        '<rootDir>/src/persistence/**/__tests__/**/*.test.ts',
       ],
       preset: 'ts-jest',
       setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
@@ -33,9 +34,14 @@ const customJestConfig = {
         },
       },
       setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
+      moduleNameMapper: {
+        '\\.module\\.css$': 'identity-obj-proxy',
+        '^@/(.*)$': '<rootDir>/src/$1',
+      },
     },
   ],
   moduleNameMapper: {
+    '\.module\.css$': 'identity-obj-proxy',
     '^@/(.*)$': '<rootDir>/src/$1',
   },
   collectCoverageFrom: [

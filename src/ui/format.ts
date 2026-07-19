@@ -6,9 +6,11 @@
 export function formatCents(cents: number): string {
   const isNegative = cents < 0;
   const absCents = Math.abs(cents);
-  const dollars = (absCents / 100).toFixed(2);
+  const dollars = Math.floor(absCents / 100);
+  const remainingCents = absCents % 100;
+  const centsPadded = String(remainingCents).padStart(2, '0');
   const sign = isNegative ? '-' : '';
-  return `${sign}$${dollars}`;
+  return `${sign}$${dollars}.${centsPadded}`;
 }
 
 /**

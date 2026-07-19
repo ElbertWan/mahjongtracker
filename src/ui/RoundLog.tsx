@@ -2,11 +2,10 @@
 
 import React, { useState, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
-import { useGameStore } from '../stores';
+import { useGameStore, useUndoStore } from '../stores';
 import { HandRow } from './HandRow';
 import { ActionSheet } from './ActionSheet';
 import styles from './RoundLog.module.css';
-import { undoStore } from '../stores/UndoStore';
 import type { Hand } from '../domain/types';
 
 /**
@@ -16,6 +15,7 @@ import type { Hand } from '../domain/types';
  */
 export const RoundLog = observer(function RoundLog() {
   const store = useGameStore();
+  const undoStore = useUndoStore();
   const [showVoided, setShowVoided] = useState(true);
   const [editingHand, setEditingHand] = useState<Hand | null>(null);
   const [selectedHandForAction, setSelectedHandForAction] = useState<Hand | null>(null);

@@ -3,8 +3,7 @@
 import React, { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import type { Game, Hand } from '../domain/types';
-import { gameStore } from '../stores/GameStore';
-import { undoStore } from '../stores/UndoStore';
+import { useGameStore, useUndoStore } from '../stores';
 import { HandForm, type HandFormSubmitParams } from './HandForm';
 import styles from './RecordHand.module.css';
 
@@ -21,6 +20,8 @@ interface RecordHandProps {
  */
 export const RecordHand = observer(
   ({ game, onHandRecorded, onCancel }: RecordHandProps): React.ReactElement => {
+    const gameStore = useGameStore();
+    const undoStore = useUndoStore();
     const [submitError, setSubmitError] = useState<string | null>(null);
 
     const handleSubmit = (params: HandFormSubmitParams): void => {

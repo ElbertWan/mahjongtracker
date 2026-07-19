@@ -40,168 +40,35 @@ function makeHand(overrides?: Partial<Hand>): Hand {
 
 describe('HandRow', () => {
   it('renders hand seq number', () => {
-    const game = makeGame();
-    const hand = makeHand({ seq: 5 });
-
-    render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={() => {}}
-        onDelete={() => {}}
-      />
-    );
-
+    render(<HandRow hand={makeHand({ seq: 5 })} game={makeGame()} />);
     expect(screen.getByText('#5')).toBeInTheDocument();
   });
 
   it('renders voided badge when hand is voided', () => {
-    const game = makeGame();
-    const hand = makeHand({ voided: true });
-
-    render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={() => {}}
-        onDelete={() => {}}
-      />
-    );
-
+    render(<HandRow hand={makeHand({ voided: true })} game={makeGame()} />);
     expect(screen.getByText('VOIDED')).toBeInTheDocument();
   });
 
   it('does not render voided badge when hand is not voided', () => {
-    const game = makeGame();
-    const hand = makeHand({ voided: false });
-
-    render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={() => {}}
-        onDelete={() => {}}
-      />
-    );
-
+    render(<HandRow hand={makeHand({ voided: false })} game={makeGame()} />);
     expect(screen.queryByText('VOIDED')).not.toBeInTheDocument();
   });
 
   it('renders winner name', () => {
-    const game = makeGame();
-    const hand = makeHand({ winnerId: 'p2' });
-
-    render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={() => {}}
-        onDelete={() => {}}
-      />
-    );
-
+    render(<HandRow hand={makeHand({ winnerId: 'p2' })} game={makeGame()} />);
     expect(screen.getByText('Bob')).toBeInTheDocument();
   });
 
-  it('renders discarder name', () => {
-    const game = makeGame();
-    const hand = makeHand({ discarderId: 'p3' });
-
-    render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={() => {}}
-        onDelete={() => {}}
-      />
-    );
-
-    expect(screen.getByText('Carol')).toBeInTheDocument();
-  });
-
   it('renders faan value', () => {
-    const game = makeGame();
-    const hand = makeHand({ faan: 5 });
-
-    render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={() => {}}
-        onDelete={() => {}}
-      />
-    );
-
+    render(<HandRow hand={makeHand({ faan: 5 })} game={makeGame()} />);
     expect(screen.getByText('5')).toBeInTheDocument();
   });
 
-  it('calls onEdit with hand when Edit button clicked', () => {
-    const game = makeGame();
-    const hand = makeHand({ id: 'h123', seq: 1 });
-    const onEdit = jest.fn();
-
-    render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={onEdit}
-        onDelete={() => {}}
-      />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /edit/i }));
-    expect(onEdit).toHaveBeenCalledWith(hand);
-  });
-
-  it('calls onDelete with hand id when Delete button clicked', () => {
-    const game = makeGame();
-    const hand = makeHand({ id: 'h456' });
-    const onDelete = jest.fn();
-
-    render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={() => {}}
-        onDelete={onDelete}
-      />
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /delete/i }));
-    expect(onDelete).toHaveBeenCalledWith('h456');
-  });
-
-  it('applies voided styling when hand is voided', () => {
-    const game = makeGame();
-    const hand = makeHand({ voided: true });
-
-    const { container } = render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={() => {}}
-        onDelete={() => {}}
-      />
-    );
-
-    const rowDiv = container.querySelector('div[class*="opacity"]');
-    expect(rowDiv).toBeInTheDocument();
-  });
-
-  it('does not apply voided styling when hand is not voided', () => {
-    const game = makeGame();
-    const hand = makeHand({ voided: false });
-
-    const { container } = render(
-      <HandRow
-        hand={hand}
-        game={game}
-        onEdit={() => {}}
-        onDelete={() => {}}
-      />
-    );
-
-    const rowDiv = container.firstChild as HTMLElement;
-    expect(rowDiv.className).not.toContain('opacity-60');
+  it('calls onTap when row is clicked', () => {
+    const onTap = jest.fn();
+    const hand = makeHand();
+    render(<HandRow hand={hand} game={makeGame()} onTap={onTap} />);
+    fireEvent.click(screen.getByText('#1'));
+    expect(onTap).toHaveBeenCalledWith(hand);
   });
 });

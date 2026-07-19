@@ -46,10 +46,13 @@ export class UndoStore {
     return this.redoStack.length > 0;
   }
 
+  clear(): void {
+    this.undoStack = [];
+    this.redoStack = [];
+  }
+
   get lastUndoLabel(): string | null {
     const last = this.undoStack[this.undoStack.length - 1];
     return last?.label ?? null;
   }
 }
-
-export const undoStore = new UndoStore();

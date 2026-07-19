@@ -1,4 +1,6 @@
-// Store layer: MobX stores for application state
 export { GameStore } from './GameStore';
-export { UndoStore, undoStore } from './UndoStore';
-export { GameStoreProvider, useGameStore, UndoStoreProvider, useUndoStore } from './GameContext';
+export type { AddHandParams, EditHandParams, HandMutationOptions } from './GameStore';
+export { UndoStore } from './UndoStore';
+export { SessionStore } from './SessionStore';
+export { RootStore } from './RootStore';
+export { GameStoreProvider, useGameStore, useUndoStore } from './GameContext';

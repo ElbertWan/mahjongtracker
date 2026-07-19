@@ -1,1 +1,4 @@
-// Persistence layer: localStorage, IndexedDB, or other storage backends
+export type { Repository } from './repository';
+export { InMemoryRepository } from './repository';
+export { IdbRepository } from './idbRepository';
+export { toStored, fromStored } from './serialize';

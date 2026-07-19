@@ -27,6 +27,7 @@ export interface Game {
   defaultDiscardMode: DiscardMode; // default 'pays-all'
   hands: Hand[];
   createdAt: number;
+  endedAt?: number;
   schemaVersion: number;
 }
 
