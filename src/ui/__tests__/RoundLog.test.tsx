@@ -75,7 +75,7 @@ describe('RoundLog', () => {
     expect(screen.getByText(/no game active/i)).toBeInTheDocument();
   });
 
-  it('renders hands in descending seq order (newest first)', () => {
+  it('renders hands in ascending seq order (chronological, oldest first)', () => {
     const game = makeGame({
       hands: [
         makeHand({ id: 'h1', seq: 1 }),
@@ -90,13 +90,13 @@ describe('RoundLog', () => {
 
     render(<RoundLog />);
 
-    // Check that seq numbers appear in descending order (newest first)
+    // Check that seq numbers appear in ascending order (oldest first)
     const seqNumbers = screen.getAllByText(/^#\d+$/);
     expect(seqNumbers.length).toBe(3);
-    // First hand should have highest seq (rendered first in DOM order, newest first)
-    expect(seqNumbers[0].textContent).toBe('#3');
+    // First hand should have lowest seq (rendered first in DOM order, oldest first)
+    expect(seqNumbers[0].textContent).toBe('#1');
     expect(seqNumbers[1].textContent).toBe('#2');
-    expect(seqNumbers[2].textContent).toBe('#1');
+    expect(seqNumbers[2].textContent).toBe('#3');
   });
 
   it('shows voided hands with VOIDED badge when toggle is on', () => {

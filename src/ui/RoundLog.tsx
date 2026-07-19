@@ -11,7 +11,7 @@ import type { Hand } from '../domain/types';
 
 /**
  * RoundLog — Display all hands in a game with edit/delete/undo capabilities.
- * Lists hands in descending seq order (newest first) by default.
+ * Lists hands in ascending seq order (chronological, oldest first).
  * Actions (edit/delete) are accessed via a bottom sheet on row tap.
  */
 export const RoundLog = observer(function RoundLog() {
@@ -28,8 +28,8 @@ export const RoundLog = observer(function RoundLog() {
     return <div className={styles.container}>No game active</div>;
   }
 
-  // Sort hands in descending seq order (newest first)
-  const sortedHands = [...game.hands].sort((a, b) => b.seq - a.seq);
+  // Sort hands in ascending seq order (chronological, oldest first)
+  const sortedHands = [...game.hands].sort((a, b) => a.seq - b.seq);
   const displayedHands = showVoided
     ? sortedHands
     : sortedHands.filter((h) => !h.voided);
