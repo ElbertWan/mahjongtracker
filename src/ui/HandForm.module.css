@@ -1,25 +1,25 @@
-/* Mobile-first hand recording form */
+/* Mobile-first hand recording form — dark theme */
 
 .form {
   display: flex;
   flex-direction: column;
   gap: 0;
-  background: #fff;
-  border-radius: 12px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 .title {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--text-primary);
   padding: 1.25rem 1.25rem 0;
   margin: 0;
 }
 
 .section {
   padding: 1rem 1.25rem;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .section:last-of-type {
@@ -29,7 +29,7 @@
 .prompt {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #888;
+  color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0 0 0.75rem;
@@ -54,46 +54,47 @@
   padding: 0.5rem;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #333;
-  background: #f5f5f5;
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
   touch-action: manipulation;
 }
 
 .playerBtn:hover {
-  background: #eef2ff;
-  border-color: #a5b4fc;
+  background: var(--accent-dim);
+  border-color: var(--accent);
 }
 
 .playerBtn:active {
-  background: #e0e7ff;
+  background: var(--accent-dim);
 }
 
 .playerBtn.selected {
-  background: #4f46e5;
-  border-color: #4f46e5;
-  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 .drawBtn {
   grid-column: span 2;
-  background: #f0fdf4;
-  border-color: #bbf7d0;
-  color: #16a34a;
+  background: var(--positive-dim);
+  border-color: var(--positive);
+  color: var(--positive);
 }
 
 .drawBtn:hover {
-  background: #dcfce7;
-  border-color: #86efac;
+  background: var(--positive-dim);
+  border-color: var(--positive);
+  opacity: 0.85;
 }
 
 .drawBtn.selected {
-  background: #16a34a;
-  border-color: #16a34a;
-  color: #fff;
+  background: var(--positive);
+  border-color: var(--positive);
+  color: var(--bg-base);
 }
 
 /* Win type buttons */
@@ -108,24 +109,24 @@
   padding: 0.5rem;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #333;
-  background: #f5f5f5;
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
   touch-action: manipulation;
 }
 
 .typeBtn:hover {
-  background: #fef3c7;
-  border-color: #fcd34d;
+  background: var(--accent-dim);
+  border-color: var(--accent);
 }
 
 .typeBtn.selected {
-  background: #f59e0b;
-  border-color: #f59e0b;
-  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Faan stepper */
@@ -140,10 +141,10 @@
   min-height: 52px;
   font-size: 1.5rem;
   font-weight: 700;
-  color: #4f46e5;
-  background: #eef2ff;
-  border: 2px solid #c7d2fe;
-  border-radius: 10px;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background 0.15s;
   touch-action: manipulation;
@@ -153,11 +154,11 @@
 }
 
 .stepBtn:hover:not(:disabled) {
-  background: #e0e7ff;
+  background: var(--bg-elevated);
 }
 
 .stepBtn:active:not(:disabled) {
-  background: #c7d2fe;
+  background: var(--border);
 }
 
 .stepBtn:disabled {
@@ -171,10 +172,11 @@
   font-size: 1.75rem;
   font-weight: 700;
   text-align: center;
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 0.25rem;
-  color: #1a1a1a;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
   appearance: textfield;
   -moz-appearance: textfield;
 }
@@ -186,16 +188,16 @@
 
 .faanInput:focus {
   outline: none;
-  border-color: #4f46e5;
+  border-color: var(--accent);
 }
 
 /* Warning */
 .warning {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
-  color: #d97706;
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
+  color: var(--accent);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
   border-radius: 6px;
   padding: 0.5rem 0.75rem;
 }
@@ -215,22 +217,22 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.625rem 0.75rem;
-  border-radius: 8px;
-  background: #f9fafb;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
   font-size: 0.95rem;
 }
 
 .previewItem.gain {
-  background: #f0fdf4;
+  background: var(--positive-dim);
 }
 
 .previewItem.loss {
-  background: #fef2f2;
+  background: var(--negative-dim);
 }
 
 .playerName {
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
 }
 
 .delta {
@@ -239,24 +241,24 @@
 }
 
 .previewItem.gain .delta {
-  color: #16a34a;
+  color: var(--positive);
 }
 
 .previewItem.loss .delta {
-  color: #dc2626;
+  color: var(--negative);
 }
 
 .previewItem:not(.gain):not(.loss) .delta {
-  color: #6b7280;
+  color: var(--text-secondary);
 }
 
 /* Error */
 .submitError {
   margin: 0;
   padding: 0.75rem 1.25rem;
-  color: #dc2626;
-  background: #fef2f2;
-  border-left: 4px solid #dc2626;
+  color: var(--negative);
+  background: var(--negative-dim);
+  border-left: 4px solid var(--negative);
   font-size: 0.875rem;
 }
 
@@ -272,17 +274,17 @@
   min-height: 52px;
   font-size: 1rem;
   font-weight: 600;
-  color: #6b7280;
-  background: #f3f4f6;
-  border: 2px solid #e5e7eb;
-  border-radius: 10px;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background 0.15s;
   touch-action: manipulation;
 }
 
 .cancelBtn:hover {
-  background: #e5e7eb;
+  background: var(--border);
 }
 
 .confirmBtn {
@@ -290,22 +292,21 @@
   min-height: 52px;
   font-size: 1rem;
   font-weight: 700;
-  color: #fff;
-  background: #4f46e5;
-  border: 2px solid #4f46e5;
-  border-radius: 10px;
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: background 0.15s, opacity 0.15s;
+  transition: opacity 0.15s;
   touch-action: manipulation;
 }
 
 .confirmBtn:hover:not(:disabled) {
-  background: #4338ca;
-  border-color: #4338ca;
+  opacity: 0.88;
 }
 
 .confirmBtn:active:not(:disabled) {
-  background: #3730a3;
+  opacity: 0.78;
 }
 
 .confirmBtn:disabled {
