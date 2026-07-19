@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { GameStore } from '../../stores/GameStore';
+import { SessionStore } from '../../stores/SessionStore';
 import { UndoStore } from '../../stores/UndoStore';
 import * as GameContextModule from '../../stores/GameContext';
 import { runInAction } from 'mobx';
@@ -17,6 +18,7 @@ Object.defineProperty(globalThis, 'crypto', {
 jest.mock('../../stores/GameContext', () => ({
   useGameStore: jest.fn(),
   useUndoStore: jest.fn(),
+  useSessionStore: jest.fn(),
   GameStoreProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
@@ -46,9 +48,11 @@ function makeGame(overrides?: Partial<Game>): Game {
 function setupStores(game?: Game | null) {
   const store = new GameStore();
   const undoStore = new UndoStore();
+  const sessionStore = new SessionStore();
   if (game) runInAction(() => store.setGame(game));
   (GameContextModule.useGameStore as jest.Mock).mockReturnValue(store);
   (GameContextModule.useUndoStore as jest.Mock).mockReturnValue(undoStore);
+  (GameContextModule.useSessionStore as jest.Mock).mockReturnValue(sessionStore);
   return { store, undoStore };
 }
 

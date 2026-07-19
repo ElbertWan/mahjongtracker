@@ -4,6 +4,7 @@ import React from 'react';
 import { observer } from 'mobx-react-lite';
 import { useGameStore } from '../stores';
 import { formatCents } from './format';
+import { ExportButton } from './ExportButton';
 import styles from './Standings.module.css';
 
 // Player identity colors matching design tokens (index 0-3)
@@ -100,6 +101,7 @@ export const Standings = observer(function Standings({
       </div>
 
       <div className={styles.actions}>
+        <ExportButton />
         <button
           className={styles.recordButton}
           onClick={onRecordHand}
