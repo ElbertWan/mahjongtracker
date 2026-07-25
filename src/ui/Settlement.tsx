@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { useGameStore, useRootStore, useSessionStore } from '../stores/GameContext';
+import { useRootStore, useSessionStore } from '../stores/GameContext';
 import { formatCents } from './format';
 import styles from './Settlement.module.css';
 
@@ -11,7 +11,6 @@ interface SettlementProps {
 }
 
 export const Settlement = observer(({ onNewGame }: SettlementProps): React.ReactElement => {
-  const gameStore = useGameStore();
   const rootStore = useRootStore();
   const sessionStore = useSessionStore();
 

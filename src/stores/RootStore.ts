@@ -73,6 +73,15 @@ export class RootStore {
     await this.repo.setActiveGameId(gameId);
   }
 
+  async endActiveGame(endedAt: number): Promise<void> {
+    const game = this.gameStore.game;
+    if (!game) return;
+    const ended = this.gameStore.endGame(game, endedAt);
+    this.gameStore.setGame(ended);
+    this.sessionStore.updateGame(ended);
+    await this.repo.saveGame(ended);
+  }
+
   async deleteGame(gameId: string): Promise<void> {
     const wasActive = this.gameStore.game?.id === gameId;
     this.sessionStore.removeGame(gameId);
