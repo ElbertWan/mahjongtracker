@@ -34,3 +34,6 @@ public/workbox-*.js.map
 *.swp
 *.swo
 tsconfig.tsbuildinfo
+
+# Claude worktrees (nested git repos, not real project content)
+.claude/worktrees/
